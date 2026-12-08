@@ -149,8 +149,8 @@ After adding the line, be sure to open a new terminal or run `source ~/.bashrc` 
 ## Tmux config
 
 * *Issue:* After running the tmux session, the terminal looks weird and tmux bindings don't work
-* *Reason:* tmux config is missing in /etc/ctu-mrs/tmux.conf
-* *Solution:* `sudo apt install mrs-uav-shell-additions`
+* *Reason:* The sessions load the tmux config from `$(ros2 pkg prefix --share mrs_uav_core)/config/tmux.conf`, but `mrs_uav_core` cannot be found, i.e., it is not installed or the workspace is not sourced.
+* *Solution:* Source the workspace (`source ~/ws_mrs_uav_core/install/setup.bash`) or install the package (`sudo apt install ros-jazzy-mrs-uav-core`). Check that `ls $(ros2 pkg prefix --share mrs_uav_core)/config/tmux.conf` finds the file.
 
 ## MRS UAV testing not building
 
