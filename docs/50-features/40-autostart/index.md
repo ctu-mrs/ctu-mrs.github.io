@@ -17,13 +17,13 @@ Once all modules and data are available, it waits for the UAV to be armed and sw
 Then, after a __takeoff countdown__, it initiates the takeoff procedure.
 During the __takeoff countdown__, takeoff can be aborted by switching the mode back to manual or by disarming the UAV.
 
-The **Autostart** takes the UAV state and the preflight checks from the [DiagnosticsManager](../01-managers/index.md#diagnosticsmanager):
+The **Autostart** takes the UAV state and the results of the preflight checks from the [DiagnosticsManager](../01-managers/index.md#diagnosticsmanager) (`general_robot_info`):
 
 * validity of current position of the UAV (takeoff outside safety area is not allowed),
 * limit on current maximum estimated speed (UAV should be static before takeoff),
 * the UAV height (if available) needs to suggest that the UAV is on the ground,
 * the gyro rates (if available) needs to be near zero,
-* availability of data on the [UAV Manager](../01-managers/index.md#uavmanager), [Control Manager](../01-managers/index.md#controlmanager), [Estimation Manager](../01-managers/index.md#estimationmanager) and additional user-specified topics.
+* availability of data on given topics: by default from the [Estimation Manager](../01-managers/index.md#estimationmanager) and the [Control Manager](../01-managers/index.md#controlmanager), plus additional user-specified topics.
 
 ## Configuration and use
 
