@@ -73,6 +73,29 @@ This origin leads to the definition of a plane which converts from either `LATLO
 
 It's possible to change the world origin after the system has been started by using the service [`estimation_manager/set_world_origin`](./01-uav_ros_api.md#estimation-manager). The service accepts the same parameters as defined in the `world_origin` section of the real world file (latlon or utm coordinates), allowing for dynamic reconfiguration of the coordinate system during operation.
 
+## World origin at the home position
+
+Instead of a fixed origin, the world origin can be set to the UAV's home position, i.e., wherever the UAV is when it gets its first GNSS fix:
+
+```yaml
+mrs_uav_managers:
+
+  world_origin:
+
+    use_home_position: true
+```
+
+The `units`, `origin_x` and `origin_y` parameters are then not used.
+The origin is taken from the first usable fix: a GNSS fix of any status other than *no fix*, or an RTK fix (`RTK_FIX`) when the `rtk`/`rtk_garmin` estimator is the UTM source.
+There is no further quality check, so the first fix the receiver reports becomes the origin.
+
+Until that fix arrives, the Estimation Manager does not start **any** state estimator (including the ones that do not use GNSS), so the UAV cannot take off.
+The Transform Manager reports `No GNSS fix for the home-position world origin` (or `No RTK FIX ...`) when it receives messages without a fix.
+There is no timeout, so without a GNSS (or RTK) fix, e.g., indoors, the system never becomes ready to take off.
+Use a fixed origin for UAVs flying without GNSS.
+
+A safety area polygon defined in meters in the `world_origin` frame is relative to the home position; it is not shifted when the home position is adopted.
+
 
 ## Safety Area
 
