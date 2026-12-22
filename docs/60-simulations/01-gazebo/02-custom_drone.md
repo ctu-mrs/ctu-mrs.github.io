@@ -106,7 +106,7 @@ The `models` directory should contain separate directories for all custom drones
 </model>
 ```
 
-The remaining directory with the name `ROMFS` must be placed in the root of our ROS package. This directory will hold all configs for PX4.
+The remaining directory with the name `ROMFS` must be placed in the root of our ROS package. This directory will hold the PX4 airframe of the drone.
 
 The package should be placed in a ROS [workspace](../../10-prerequisites/25-ros2/20-workspace-build.md) and built at least once with colcon. The workspace does not have to be rebuilt after editing a `.sdf.jinja` file.
 
@@ -553,16 +553,27 @@ Before we can take it to the sky, we need to add the PX4 airframe config for `Qu
 
 . ${R}etc/init.d/rc.mc_defaults
 
-set MIXER quadrotor_h
-```
-We will also have to provide the mixer file in `ROMFS/px4fmu_common/mixers/`. The mixer name should match the name we provide in the airframe file. The file should have a suffix `.main.mix`, i.e. we should have a file called `quadrotor_h.main.mix`. I won't go into details of creating custom mixers. For our drone, we just need to define that there are 4 motors in the H configuration:
+PX4_SIMULATOR=${PX4_SIMULATOR:=gz}
+param set-default SIM_GZ_EN 1
 
-```bash
-# Motors
-R: 4h
+param set-default CA_AIRFRAME 0
+param set-default CA_ROTOR_COUNT 4
+
+# position [m] of the motor 1 in the body frame (x forward, y right, z down) and its direction of rotation
+param set-default CA_ROTOR0_PX 0.1725
+param set-default CA_ROTOR0_PY 0.13
+param set-default CA_ROTOR0_PZ -0.026
+param set-default CA_ROTOR0_KM -0.06
+
+# the first simulated ESC controls the motor 1
+param set-default SIM_GZ_EC_FUNC1 101
+param set-default SIM_GZ_EC_MIN1 1
+param set-default SIM_GZ_EC_MAX1 1000
 ```
 
-The remaining files handle mavlink configuration, which needs to match the ports assigned by the MRS drone spawner. We recommend to use the reference files provided with this tutorial: [ROMFS/px4fmu_common](https://github.com/ctu-mrs/mrs_gazebo_custom_drone_example/tree/ros2/ROMFS/px4fmu_common).
+The `CA_ROTOR*` and `SIM_GZ_EC_*` parameters have to be set for all the motors, see the full [4041_my_drone](https://github.com/ctu-mrs/mrs_gazebo_custom_drone_example/blob/ros2/ROMFS/px4fmu_common/init.d-posix/airframes/4041_my_drone).
+
+The airframe is the only PX4 file the package needs. The other startup files, including the MAVLink configuration, come from `mrs_uav_gazebo_simulator` and PX4. Do not copy them to your package.
 
 ## Adding the custom drone to the MRS drone spawner
 
