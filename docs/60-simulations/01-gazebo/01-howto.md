@@ -57,7 +57,7 @@ In the example sessions, the UAV takes off automatically.
 The `takeoff` window runs
 
 ```bash
-waitForCore; waitForAutomaticStart; armAndOffboard
+waitForCore && waitForAutomaticStart && armAndOffboard
 ```
 
 * `waitForAutomaticStart` waits until the [Autostart](../../50-features/40-autostart/index.md) reports that it can turn the control output on (`automatic_start/ready_to_enable_control_output`); it continues after 10 s if nobody publishes the topic (e.g., the Autostart is not running),
