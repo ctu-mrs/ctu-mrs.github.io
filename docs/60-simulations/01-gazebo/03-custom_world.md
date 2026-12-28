@@ -66,12 +66,33 @@ Make sure your world file contains line
 ```
 The included [mrs_gazebo_static_transform_republisher](https://github.com/ctu-mrs/mrs_gazebo_common_resources/blob/master/src/world_plugins/static_transform_republisher.cpp) plugin provides static [transforms](https://ctu-mrs.github.io/docs/system/frames_of_reference.html) of all the [spawned sensors](https://ctu-mrs.github.io/docs/simulation/howto.html#2-spawn-a-drone-drones) to the `<uav_name>/fcu` frame.
 
+The world has to be named `default`, the drone spawner looks for this name:
+```xml
+<world name="default">
+```
+
+### Set the GNSS location of the world
+
+The location of the world's origin on Earth is set in the world file, PX4 gets its GNSS position from it:
+```xml
+<spherical_coordinates>
+  <surface_model>EARTH_WGS84</surface_model>
+  <latitude_deg>47.397743</latitude_deg>
+  <longitude_deg>8.545594</longitude_deg>
+  <elevation>0.0</elevation>
+  <heading_deg>0</heading_deg>
+</spherical_coordinates>
+```
+After changing it, set the `world_origin` in the session's `world_config.yaml` (see [world file](../../40-api/22-custom_real_world_file.md)) to the same latitude (`origin_x`) and longitude (`origin_y`), with `units: "LATLON"`.
+If the safety area is in the `latlon_origin` frame, move its points too.
+Otherwise, the UAV is outside of the safety area and does not take off.
+
 ### Create the world using Gazebo
 
 1. Start a Gazebo simulation, `gz sim`
 2. Insert models to the world as you wish using the Gazebo GUI
 3. Save world to file: `File -> Save as`
-4. Make sure the created file contains the `mrs_gazebo_static_transform_republisher` plugin.
+4. Make sure the created file contains the `mrs_gazebo_static_transform_republisher` plugin and the world is named `default`.
 
 ## Common issues
 
