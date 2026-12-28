@@ -52,7 +52,7 @@ ros2 launch mrs_uav_gazebo_simulator simulation.launch.py world_file:="$(find cu
 or use the absolute path of the world file
 
 ```bash
-ros2 launch mrs_simulation simulation.launch.py world_file:=/path/to/world/custom_world.sdf
+ros2 launch mrs_uav_gazebo_simulator simulation.launch.py world_file:=/path/to/world/custom_world.sdf
 ```
 
 ## How to create a custom world
@@ -60,16 +60,12 @@ ros2 launch mrs_simulation simulation.launch.py world_file:=/path/to/world/custo
 ### Create the world manually in a text editor
 
 Create a [completely new](https://gazebosim.org/docs/latest/sdf_worlds/#sdf-worlds) *.sdf* file or copy & modify an existing file (e.g., [forest.sdf](https://github.com/ctu-mrs/mrs_gazebo_common_resources/blob/ros2/worlds/forest.sdf)).
-Make sure your world file contains line
-```xml
-    <plugin name="mrs_gazebo_static_transform_republisher_plugin" filename="libMrsGazeboCommonResources_StaticTransformRepublish.so"/>
-```
-The included [mrs_gazebo_static_transform_republisher](https://github.com/ctu-mrs/mrs_gazebo_common_resources/blob/master/src/world_plugins/static_transform_republisher.cpp) plugin provides static [transforms](https://ctu-mrs.github.io/docs/system/frames_of_reference.html) of all the [spawned sensors](https://ctu-mrs.github.io/docs/simulation/howto.html#2-spawn-a-drone-drones) to the `<uav_name>/fcu` frame.
-
 The world has to be named `default`, the drone spawner looks for this name:
 ```xml
 <world name="default">
 ```
+
+The world file needs no plugin for the transforms of the sensors, the drone spawner publishes them.
 
 ### Set the GNSS location of the world
 
@@ -92,15 +88,7 @@ Otherwise, the UAV is outside of the safety area and does not take off.
 1. Start a Gazebo simulation, `gz sim`
 2. Insert models to the world as you wish using the Gazebo GUI
 3. Save world to file: `File -> Save as`
-4. Make sure the created file contains the `mrs_gazebo_static_transform_republisher` plugin and the world is named `default`.
-
-## Common issues
-
-### No static transformations
-
-`rosrun rqt_tf_tree rqt_tf_tree` shows no transformations between spawned sensors and the `<uav_name>/fcu` frame?
-Make sure your world file contains the `mrs_gazebo_static_transform_republisher` plugin as described [above](https://ctu-mrs.github.io/docs/simulation/custom_world.html#create-the-world-manually-in-a-text-editor).
-Lack of static transformations might also prevent start of some systems and hence prevent taking off.
+4. Make sure the world in the created file is named `default`.
 
 ## Further reading
 
